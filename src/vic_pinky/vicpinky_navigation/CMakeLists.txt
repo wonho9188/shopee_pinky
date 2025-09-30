@@ -7,6 +7,11 @@ endif()
 
 # find dependencies
 find_package(ament_cmake REQUIRED)
+find_package(rclcpp REQUIRED)
+find_package(rclcpp_action REQUIRED)
+find_package(nav2_msgs REQUIRED)
+find_package(geometry_msgs REQUIRED)
+find_package(yaml-cpp REQUIRED)
 # uncomment the following section in order to fill in
 # further dependencies manually.
 # find_package(<dependency> REQUIRED)
@@ -29,5 +34,27 @@ install(
   DIRECTORY launch map params rviz
   DESTINATION share/${PROJECT_NAME}
 )
+
+# waypoint_navigator
+add_executable(waypoint_navigator src/waypoint_navigator.cpp)
+
+ament_target_dependencies(waypoint_navigator
+  rclcpp
+  rclcpp_action
+  nav2_msgs
+  geometry_msgs
+)
+
+target_include_directories(waypoint_navigator PRIVATE
+  ${YAML_CPP_INCLUDE_DIRS}
+)
+target_link_libraries(waypoint_navigator
+  ${YAML_CPP_LIBRARIES}
+)
+install(TARGETS
+  waypoint_navigator
+  DESTINATION lib/${PROJECT_NAME}
+)
+
 
 ament_package()

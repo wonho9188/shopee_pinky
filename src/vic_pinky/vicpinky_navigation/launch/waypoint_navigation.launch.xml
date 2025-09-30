@@ -1,0 +1,14 @@
+<launch>
+    <!-- 웨이포인트 파일 경로를 인자로 받음 -->
+    <arg name="waypoint_file" default="$(find-pkg-share vicpinky_navigation)/params/waypoints.yaml"/>
+    <arg name="use_sim_time" default="False"/>
+
+    <!-- Waypoint Navigator 노드 실행 -->
+    <node pkg="vicpinky_navigation"
+          exec="waypoint_navigator"
+          name="waypoint_navigator"
+          output="screen">
+        <param name="waypoint_file" value="$(var waypoint_file)"/>
+        <param name="use_sim_time" value="$(var use_sim_time)"/>
+    </node>
+</launch>
