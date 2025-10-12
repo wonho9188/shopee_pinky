@@ -97,14 +97,15 @@ controller_server:
     FollowPath:
       plugin: "dwb_core::DWBLocalPlanner"  # 로컬 플래너 플러그인
       debug_trajectory_details: True  # 디버그 세부 정보 활성화 여부
-      min_vel_x: 0.0  # 최소 x축 속도
+      min_vel_x: -0.1  # 최소 x축 속도
       min_vel_y: 0.0
+      reverse_penalty: 2.5                # 후진 시 적용되는 페널티 (1 이상이어야 함)
       max_vel_x: 0.25  # 최대 x축 속도
       max_vel_y: 0.0
-      max_vel_theta: 0.5  # 최대 회전 속도
+      max_vel_theta: 0.8  # 최대 회전 속도
       min_speed_xy: 0.0
       max_speed_xy: 0.25
-      min_speed_theta: 0.0
+      min_speed_theta: 0.1
       acc_lim_x: 0.8  # x축 가속도 제한
       acc_lim_y: 0.0
       acc_lim_theta: 2.0  # 회전 가속도 제한
@@ -132,7 +133,8 @@ controller_server:
       GoalDist.scale: 24.0
       RotateToGoal.scale: 32.0
       RotateToGoal.slowing_factor: 5.0
-      RotateToGoal.lookahead_time: -1.0
+      RotateToGoal.lookahead_time: 1.0
+      cost_penalty: 5.0
 
 
 local_costmap:
@@ -151,8 +153,8 @@ local_costmap:
       plugins: ["voxel_layer", "inflation_layer"]
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
-        cost_scaling_factor: 3.0
-        inflation_radius: 0.37
+        cost_scaling_factor: 5.0
+        inflation_radius: 0.5
       voxel_layer:
         plugin: "nav2_costmap_2d::VoxelLayer"
         enabled: True
@@ -211,8 +213,8 @@ global_costmap:
         # inflation_radius: 0.2
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
-        cost_scaling_factor: 3.0
-        inflation_radius: 0.37
+        cost_scaling_factor: 5.0
+        inflation_radius: 0.7
       always_send_full_costmap: True
 
 map_server:
@@ -232,83 +234,47 @@ map_saver:
 
 planner_server:
   ros__parameters:
-    expected_planner_frequency: 20.0
     planner_plugins: ["GridBased"]
-    costmap_update_timeout: 1.0
+
     GridBased:
-      # plugin: "nav2_navfn_planner::NavfnPlanner"
-      # tolerance: 0.5
-      # use_astar: false
-      # allow_unknown: true
+      plugin: "nav2_smac_planner::SmacPlannerHybrid" # Iron 및 이전 버전에서는 "/" 대신 "::" 사용
+      downsample_costmap: false           # 비용 맵을 다운샘플링할지 여부
+      downsampling_factor: 1              # 비용 맵 레이어의 해상도 배율 (예: 5cm 비용 맵에서 2는 10cm를 의미)
+      tolerance: 0.25                     # 목표 지점에 도달하지 못했을 때 허용되는 거리 (허용 오차)
+      allow_unknown: true                 # 알려지지 않은 공간을 이동할 수 있도록 허용
+      max_iterations: 1000000             # 실패하기 전 최대 반복 횟수 (도달 불가능한 경우), -1로 설정하면 비활성화
+      max_on_approach_iterations: 1000    # 허용 오차 내에서 정확한 솔루션을 찾기 위해 시도할 최대 반복 횟수
+      max_planning_time: 5.0              # 경로 계획 및 스무딩에 허용되는 최대 시간 (초 단위)
+      motion_model_for_search: "REEDS_SHEPP"    # 하이브리드 A* 모션 모델 (Dubin, Reeds-Shepp)
+      angle_quantization_bins: 72         # 검색을 위한 각도 양자화 빈 수
+      analytic_expansion_ratio: 3.5       # 최종 접근 검색 중 분석적 확장을 시도하는 비율
+      analytic_expansion_max_length: 3.0  # 하이브리드/격자 노드의 분석적 확장의 최대 길이 (안전하지 않은 단축 방지를 위해)
+      analytic_expansion_max_cost: 200.0  # 분석적 확장의 단일 비용 최대값 (목표 접근 시 필요하지 않은 경우 제외)
+      analytic_expansion_max_cost_override: false  # 목표에 가까운 경우 최대 비용 설정을 무시할지 여부
+      minimum_turning_radius: 0.40        # 경로/차량의 최소 회전 반경 (미터 단위)
+      reverse_penalty: 2.5                # 후진 시 적용되는 페널티 (1 이상이어야 함)
+      rotation_penalty: 1.0
+      change_penalty: 0.0                 # 방향 전환 시 적용되는 페널티 (0 이상이어야 함)
+      non_straight_penalty: 1.2           # 직선이 아닌 동작에 적용되는 페널티 (1 이상이어야 함)
+      cost_penalty: 5.0                   # 장애물 맵 동적 프로그래밍 거리 확장 휴리스틱에 높은 비용 영역에 적용되는 페널티. 로봇이 통로의 중심으로 더 이동하도록 유도. 1.3 - 3.5 사이의 값이 적절함.
+      retrospective_penalty: 0.015        # 회고적 페널티 값
+      lookup_table_size: 20.0             # Dubin/Reeds-Shepp 거리 캐시 창 크기 (미터 단위)
+      cache_obstacle_heuristic: false     # 동일한 목표 위치에 대한 후속 재계획 간 장애물 맵 동적 프로그래밍 거리 확장 휴리스틱을 캐시할지 여부. 비용 맵이 대부분 정적인 경우 재계획 성능이 크게 향상됨 (40배).
+      debug_visualizations: false         # 하이브리드 노드의 경우: 확장을 /expansions 토픽에 포즈 배열로 게시하고 경로의 발자국을 /planned_footprints 토픽에 게시할지 여부. 경고: 디버그 전용으로 성능 저하를 초래하므로 무거운 계산 및 표시.
+      use_quadratic_cost_penalty: False   # 비용 페널티에 2차 함수 사용 여부
+      downsample_obstacle_heuristic: True # 장애물 휴리스틱 다운샘플링 여부
+      allow_primitive_interpolation: False # 원시 보간 허용 여부
+      coarse_search_resolution: 4         # 경로에 대한 대략적인 검색을 수행할 때 건너뛸 빈 수. all_direction 목표 헤딩 모드에서만 사용됨.
+      goal_heading_mode: "BIDIRECTIONAL"        # DEFAULT, BIDIRECTIONAL, ALL_DIRECTION
+      smooth_path: True                   # true로 설정하면 경로에 간단하고 빠른 후처리 스무딩 수행
 
-      # plugin: "nav2_smac_planner::SmacPlannerHybrid" # In Iron and older versions, "/" was used instead of "::"
-      # downsample_costmap: false           # whether or not to downsample the map
-      # downsampling_factor: 1              # multiplier for the resolution of the costmap layer (e.g. 2 on a 5cm costmap would be 10cm)
-      # tolerance: 0.25                     # dist-to-goal heuristic cost (distance) for valid tolerance endpoints if exact goal cannot be found.
-      # allow_unknown: true                 # allow traveling in unknown space
-      # max_iterations: 1000000             # maximum total iterations to search for before failing (in case unreachable), set to -1 to disable
-      # max_on_approach_iterations: 1000    # Maximum number of iterations after within tolerances to continue to try to find exact solution
-      # max_planning_time: 5.0              # max time in s for planner to plan, smooth
-      # motion_model_for_search: "Dubin"    # Hybrid-A* Dubin, Redds-Shepp
-      # angle_quantization_bins: 72         # Number of angle bins for search
-      # analytic_expansion_ratio: 3.5       # The ratio to attempt analytic expansions during search for final approach.
-      # analytic_expansion_max_length: 3.0  # For Hybrid/Lattice nodes: The maximum length of the analytic expansion to be considered valid to prevent unsafe shortcutting
-      # analytic_expansion_max_cost: 200.0  # The maximum single cost for any part of an analytic expansion to contain and be valid, except when necessary on approach to goal
-      # analytic_expansion_max_cost_override: false  #  Whether or not to override the maximum cost setting if within critical distance to goal (ie probably required)
-      # minimum_turning_radius: 0.40        # minimum turning radius in m of path / vehicle
-      # reverse_penalty: 2.0                # Penalty to apply if motion is reversing, must be => 1
-      # change_penalty: 0.0                 # Penalty to apply if motion is changing directions (L to R), must be >= 0
-      # non_straight_penalty: 1.2           # Penalty to apply if motion is non-straight, must be => 1
-      # cost_penalty: 2.0                   # Penalty to apply to higher cost areas when adding into the obstacle map dynamic programming distance expansion heuristic. This drives the robot more towards the center of passages. A value between 1.3 - 3.5 is reasonable.
-      # retrospective_penalty: 0.015
-      # lookup_table_size: 20.0             # Size of the dubin/reeds-sheep distance window to cache, in meters.
-      # cache_obstacle_heuristic: false     # Cache the obstacle map dynamic programming distance expansion heuristic between subsequent replannings of the same goal location. Dramatically speeds up replanning performance (40x) if costmap is largely static.
-      # debug_visualizations: false         # For Hybrid nodes: Whether to publish expansions on the /expansions topic as an array of poses (the orientation has no meaning) and the path's footprints on the /planned_footprints topic. WARNING: heavy to compute and to display, for debug only as it degrades the performance.
-      # use_quadratic_cost_penalty: False
-      # downsample_obstacle_heuristic: True
-      # allow_primitive_interpolation: False
-      # coarse_search_resolution: 4         # Number of bins to skip when doing a coarse search for the path. Only used for all_direction goal heading mode.
-      # goal_heading_mode: "DEFAULT"        # DEFAULT, BIDIRECTIONAL, ALL_DIRECTION
-      # smooth_path: True                   # If true, does a simple and quick smoothing post-processing to the path
-
-      # smoother:
-      #   max_iterations: 1000
-      #   w_smooth: 0.3
-      #   w_data: 0.2
-      #   tolerance: 1.0e-10
-      #   do_refinement: true
-      #   refinement_num: 2
-
-      plugin: "nav2_smac_planner::SmacPlannerLattice" # In Iron and older versions, "/" was used instead of "::"
-      allow_unknown: true                 # Allow traveling in unknown space
-      tolerance: 0.25                     # dist-to-goal heuristic cost (distance) for valid tolerance endpoints if exact goal cannot be found.
-      max_iterations: 1000000             # Maximum total iterations to search for before failing (in case unreachable), set to -1 to disable
-      max_on_approach_iterations: 1000    # Maximum number of iterations after within tolerances to continue to try to find exact solution
-      max_planning_time: 5.0              # Max time in s for planner to plan, smooth
-      analytic_expansion_ratio: 3.5       # The ratio to attempt analytic expansions during search for final approach.
-      analytic_expansion_max_length: 3.0  # For Hybrid/Lattice nodes The maximum length of the analytic expansion to be considered valid to prevent unsafe shortcutting
-      analytic_expansion_max_cost: 200.0  # The maximum single cost for any part of an analytic expansion to contain and be valid, except when necessary on approach to goal
-      analytic_expansion_max_cost_override: false  #  Whether or not to override the maximum cost setting if within critical distance to goal (ie probably required)
-      reverse_penalty: 2.0                # Penalty to apply if motion is reversing, must be => 1
-      change_penalty: 0.05                # Penalty to apply if motion is changing directions (L to R), must be >= 0
-      non_straight_penalty: 1.05          # Penalty to apply if motion is non-straight, must be => 1
-      cost_penalty: 2.0                   # Penalty to apply to higher cost areas when adding into the obstacle map dynamic programming distance expansion heuristic. This drives the robot more towards the center of passages. A value between 1.3 - 3.5 is reasonable.
-      rotation_penalty: 5.0               # Penalty to apply to in-place rotations, if minimum control set contains them
-      retrospective_penalty: 0.015
-      lattice_filepath: "/home/wonho/tech_research/shopee_pinky/config/lattice.graph"                # The filepath to the state lattice graph
-      lookup_table_size: 20.0             # Size of the dubin/reeds-sheep distance window to cache, in meters.
-      cache_obstacle_heuristic: false     # Cache the obstacle map dynamic programming distance expansion heuristic between subsequent replannings of the same goal location. Dramatically speeds up replanning performance (40x) if costmap is largely static.
-      allow_reverse_expansion: false      # If true, allows the robot to use the primitives to expand in the mirrored opposite direction of the current robot's orientation (to reverse).
-      coarse_search_resolution: 1         # Number of bins to skip when doing a coarse search for the path. Only used for all_direction goal heading mode.
-      goal_heading_mode: "DEFAULT"        # DEFAULT, BIDIRECTIONAL, ALL_DIRECTION
-      smooth_path: True                   # If true, does a simple and quick smoothing post-processing to the path
       smoother:
-        max_iterations: 1000
-        w_smooth: 0.3
-        w_data: 0.2
-        tolerance: 1.0e-10
-        do_refinement: true
-        refinement_num: 2
+        max_iterations: 1000              # 스무딩 최대 반복 횟수
+        w_smooth: 0.3                     # 스무딩 가중치
+        w_data: 0.2                       # 데이터 가중치
+        tolerance: 1.0e-10                # 허용 오차
+        do_refinement: true               # 세부 조정 수행 여부
+        refinement_num: 2                 # 세부 조정 횟수
 
 smoother_server:
   ros__parameters:
