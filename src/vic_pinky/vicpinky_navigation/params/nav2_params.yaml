@@ -1,61 +1,61 @@
 amcl:
   ros__parameters:
-    use_sim_time: False
-    alpha1: 0.2
-    alpha2: 0.2
-    alpha3: 0.2
-    alpha4: 0.2
-    alpha5: 0.2
-    base_frame_id: "base_footprint"
-    beam_skip_distance: 0.5
-    beam_skip_error_threshold: 0.9
-    beam_skip_threshold: 0.3
-    do_beamskip: false
-    global_frame_id: "map"
-    lambda_short: 0.1
-    laser_likelihood_max_dist: 2.0
-    laser_max_range: 100.0
-    laser_min_range: -1.0
-    laser_model_type: "likelihood_field"
-    max_beams: 60
-    max_particles: 2000
-    min_particles: 500
-    odom_frame_id: "odom"
-    pf_err: 0.05
-    pf_z: 0.99
-    recovery_alpha_fast: 0.0
-    recovery_alpha_slow: 0.0
-    resample_interval: 1
-    robot_model_type: "nav2_amcl::DifferentialMotionModel"
-    save_pose_rate: 0.5
-    sigma_hit: 0.2
-    tf_broadcast: true
-    transform_tolerance: 1.0
-    update_min_a: 0.2
-    update_min_d: 0.25
-    z_hit: 0.5
-    z_max: 0.05
-    z_rand: 0.5
-    z_short: 0.05
-    scan_topic: scan_filtered
-    set_initial_pose: true
-    initial_pose: [0, 0, 0]
+    use_sim_time: False  # 시뮬레이션 시간 사용 여부
+    alpha1: 0.2  # 회전 속도에 따른 노이즈 계수
+    alpha2: 0.2  # 직선 이동 속도에 따른 노이즈 계수
+    alpha3: 0.2  # 회전 속도와 직선 이동 속도의 조합에 따른 노이즈 계수
+    alpha4: 0.2  # 직선 이동 속도와 회전 속도의 조합에 따른 노이즈 계수
+    alpha5: 0.2  # 회전 속도와 회전 속도의 조합에 따른 노이즈 계수
+    base_frame_id: "base_footprint"  # 로봇의 (중심)기준 프레임
+    beam_skip_distance: 0.5  # 빔 스킵을 활성화하기 위한 최소 거리
+    beam_skip_error_threshold: 0.9  # 빔 스킵 오류 임계값
+    beam_skip_threshold: 0.3  # 빔 스킵 활성화 임계값
+    do_beamskip: false  # 빔 스킵 사용 여부
+    global_frame_id: "map"  # 전역 좌표계 프레임
+    lambda_short: 0.1  # 짧은 거리의 감쇠 계수
+    laser_likelihood_max_dist: 2.0  # 라이다의 최대 신뢰 거리
+    laser_max_range: 100.0  # 라이다의 최대 범위
+    laser_min_range: -1.0  # 라이다의 최소 범위
+    laser_model_type: "likelihood_field"  # 라이다 모델 유형
+    max_beams: 60  # 최대 라이다 빔 수
+    max_particles: 2000  # 파티클 필터의 최대 파티클 수
+    min_particles: 500  # 파티클 필터의 최소 파티클 수
+    odom_frame_id: "odom"  # 오도메트리 프레임
+    pf_err: 0.05  # 파티클 필터의 허용 오차
+    pf_z: 0.99  # 파티클 필터의 신뢰도
+    recovery_alpha_fast: 0.0  # 빠른 복구 알파 값
+    recovery_alpha_slow: 0.0  # 느린 복구 알파 값
+    resample_interval: 1  # 리샘플링 간격
+    robot_model_type: "nav2_amcl::DifferentialMotionModel"  # 로봇 모델 유형
+    save_pose_rate: 0.5  # 포즈 저장 주기
+    sigma_hit: 0.2  # 히트 모델의 표준 편차
+    tf_broadcast: true  # TF 브로드캐스트 활성화 여부
+    transform_tolerance: 1.0  # 변환 허용 오차
+    update_min_a: 0.2  # 최소 회전 업데이트
+    update_min_d: 0.25  # 최소 이동 업데이트
+    z_hit: 0.5  # 히트 확률
+    z_max: 0.05  # 최대 범위 확률
+    z_rand: 0.5  # 랜덤 샘플 확률
+    z_short: 0.05  # 짧은 거리 확률
+    scan_topic: scan_filtered  # 라이다 스캔 토픽
+    set_initial_pose: true  # 초기 위치 설정 여부
+    initial_pose: [0, 0, 0]  # 초기 위치 (x, y, yaw)
 
 
 bt_navigator:
   ros__parameters:
-    global_frame: map
-    robot_base_frame: base_footprint
-    odom_topic: /odom
-    bt_loop_duration: 10
-    default_server_timeout: 20
-    wait_for_service_timeout: 1000
-    action_server_result_timeout: 900.0
-    navigators: ["navigate_to_pose", "navigate_through_poses"]
+    global_frame: map  # 전역 좌표계 프레임
+    robot_base_frame: base_footprint  # 로봇의 기준 프레임
+    odom_topic: /odom  # 오도메트리 토픽
+    bt_loop_duration: 10  # Behavior Tree 루프 주기
+    default_server_timeout: 20  # 서버 기본 타임아웃
+    wait_for_service_timeout: 1000  # 서비스 대기 타임아웃
+    action_server_result_timeout: 900.0  # 액션 서버 결과 대기 타임아웃
+    navigators: ["navigate_to_pose", "navigate_through_poses"]  # 사용 가능한 내비게이터
     navigate_to_pose:
-      plugin: "nav2_bt_navigator::NavigateToPoseNavigator"
+      plugin: "nav2_bt_navigator::NavigateToPoseNavigator"  # 포즈 내비게이터 플러그인
     navigate_through_poses:
-      plugin: "nav2_bt_navigator::NavigateThroughPosesNavigator"
+      plugin: "nav2_bt_navigator::NavigateThroughPosesNavigator"  # 경로 내비게이터 플러그인
     # 'default_nav_through_poses_bt_xml' and 'default_nav_to_pose_bt_xml' are use defaults:
     # nav2_bt_navigator/navigate_to_pose_w_replanning_and_recovery.xml
     # nav2_bt_navigator/navigate_through_poses_w_replanning_and_recovery.xml
@@ -71,17 +71,17 @@ bt_navigator:
 
 controller_server:
   ros__parameters:
-    use_sim_time: False
-    controller_frequency: 20.0
-    min_x_velocity_threshold: 0.001
-    goal_checker_plugins: ["general_goal_checker"] # "precise_goal_checker"
-    controller_plugins: ["FollowPath"]
+    use_sim_time: False  # 시뮬레이션 시간 사용 여부
+    controller_frequency: 20.0  # 제어 주파수 (Hz)
+    min_x_velocity_threshold: 0.001  # 최소 x축 속도 임계값
+    goal_checker_plugins: ["general_goal_checker"]  # 목표 확인 플러그인
+    controller_plugins: ["FollowPath"]  # 제어 플러그인
 
     # Progress checker parameters
     progress_checker:
-      plugin: "nav2_controller::SimpleProgressChecker"
-      required_movement_radius: 0.5
-      movement_time_allowance: 10.0
+      plugin: "nav2_controller::SimpleProgressChecker"  # 진행 상황 확인 플러그인
+      required_movement_radius: 0.5  # 필요한 이동 반경
+      movement_time_allowance: 10.0  # 이동 허용 시간
     # Goal checker parameters
     #precise_goal_checker:
     #  plugin: "nav2_controller::SimpleGoalChecker"
@@ -89,32 +89,32 @@ controller_server:
     #  yaw_goal_tolerance: 0.25
     #  stateful: True
     general_goal_checker:
-      stateful: True
-      plugin: "nav2_controller::SimpleGoalChecker"
-      xy_goal_tolerance: 0.25
-      yaw_goal_tolerance: 0.1
+      stateful: True  # 상태 유지 여부
+      plugin: "nav2_controller::SimpleGoalChecker"  # 목표 확인 플러그인
+      xy_goal_tolerance: 0.25  # 목표 위치 허용 오차
+      yaw_goal_tolerance: 0.1  # 목표 회전 허용 오차
     # DWB parameters
     FollowPath:
-      plugin: "dwb_core::DWBLocalPlanner"
-      debug_trajectory_details: True
-      min_vel_x: 0.0
+      plugin: "dwb_core::DWBLocalPlanner"  # 로컬 플래너 플러그인
+      debug_trajectory_details: True  # 디버그 세부 정보 활성화 여부
+      min_vel_x: 0.0  # 최소 x축 속도
       min_vel_y: 0.0
-      max_vel_x: 0.25
+      max_vel_x: 0.25  # 최대 x축 속도
       max_vel_y: 0.0
-      max_vel_theta: 0.5
+      max_vel_theta: 0.5  # 최대 회전 속도
       min_speed_xy: 0.0
       max_speed_xy: 0.25
       min_speed_theta: 0.0
-      acc_lim_x: 0.8
+      acc_lim_x: 0.8  # x축 가속도 제한
       acc_lim_y: 0.0
-      acc_lim_theta: 2.0
+      acc_lim_theta: 2.0  # 회전 가속도 제한
       decel_lim_x: -0.5
       decel_lim_y: 0.0
       decel_lim_theta: -2.0
-      vx_samples: 20
+      vx_samples: 20  # x축 속도 샘플 수
       vy_samples: 5
-      vtheta_samples: 20
-      sim_time: 1.5
+      vtheta_samples: 20  # 회전 속도 샘플 수
+      sim_time: 1.5  # 시뮬레이션 시간
       linear_granularity: 0.05
       angular_granularity: 0.025
       transform_tolerance: 0.2
@@ -122,11 +122,11 @@ controller_server:
       trans_stopped_velocity: 0.25
       short_circuit_trajectory_evaluation: True
       stateful: True
-      critics: ["RotateToGoal", "Oscillation", "BaseObstacle", "GoalAlign", "PathAlign", "PathDist", "GoalDist"]
-      BaseObstacle.scale: 0.02
-      PathAlign.scale: 32.0
+      critics: ["RotateToGoal", "Oscillation", "BaseObstacle", "GoalAlign", "PathAlign", "PathDist", "GoalDist"]  # 평가 기준
+      BaseObstacle.scale: 0.02  # 장애물 크기 스케일
+      PathAlign.scale: 32.0  # 경로 정렬 스케일
       PathAlign.forward_point_distance: 0.1
-      GoalAlign.scale: 24.0
+      GoalAlign.scale: 24.0  # 목표 정렬 스케일
       GoalAlign.forward_point_distance: 0.1
       PathDist.scale: 32.0
       GoalDist.scale: 24.0
@@ -208,7 +208,7 @@ global_costmap:
       static_layer:
         plugin: "nav2_costmap_2d::StaticLayer"
         map_subscribe_transient_local: True
-        inflation_radius: 0.2
+        # inflation_radius: 0.2
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
         cost_scaling_factor: 3.0
@@ -236,10 +236,79 @@ planner_server:
     planner_plugins: ["GridBased"]
     costmap_update_timeout: 1.0
     GridBased:
-      plugin: "nav2_navfn_planner::NavfnPlanner"
-      tolerance: 0.5
-      use_astar: false
-      allow_unknown: true
+      # plugin: "nav2_navfn_planner::NavfnPlanner"
+      # tolerance: 0.5
+      # use_astar: false
+      # allow_unknown: true
+
+      # plugin: "nav2_smac_planner::SmacPlannerHybrid" # In Iron and older versions, "/" was used instead of "::"
+      # downsample_costmap: false           # whether or not to downsample the map
+      # downsampling_factor: 1              # multiplier for the resolution of the costmap layer (e.g. 2 on a 5cm costmap would be 10cm)
+      # tolerance: 0.25                     # dist-to-goal heuristic cost (distance) for valid tolerance endpoints if exact goal cannot be found.
+      # allow_unknown: true                 # allow traveling in unknown space
+      # max_iterations: 1000000             # maximum total iterations to search for before failing (in case unreachable), set to -1 to disable
+      # max_on_approach_iterations: 1000    # Maximum number of iterations after within tolerances to continue to try to find exact solution
+      # max_planning_time: 5.0              # max time in s for planner to plan, smooth
+      # motion_model_for_search: "Dubin"    # Hybrid-A* Dubin, Redds-Shepp
+      # angle_quantization_bins: 72         # Number of angle bins for search
+      # analytic_expansion_ratio: 3.5       # The ratio to attempt analytic expansions during search for final approach.
+      # analytic_expansion_max_length: 3.0  # For Hybrid/Lattice nodes: The maximum length of the analytic expansion to be considered valid to prevent unsafe shortcutting
+      # analytic_expansion_max_cost: 200.0  # The maximum single cost for any part of an analytic expansion to contain and be valid, except when necessary on approach to goal
+      # analytic_expansion_max_cost_override: false  #  Whether or not to override the maximum cost setting if within critical distance to goal (ie probably required)
+      # minimum_turning_radius: 0.40        # minimum turning radius in m of path / vehicle
+      # reverse_penalty: 2.0                # Penalty to apply if motion is reversing, must be => 1
+      # change_penalty: 0.0                 # Penalty to apply if motion is changing directions (L to R), must be >= 0
+      # non_straight_penalty: 1.2           # Penalty to apply if motion is non-straight, must be => 1
+      # cost_penalty: 2.0                   # Penalty to apply to higher cost areas when adding into the obstacle map dynamic programming distance expansion heuristic. This drives the robot more towards the center of passages. A value between 1.3 - 3.5 is reasonable.
+      # retrospective_penalty: 0.015
+      # lookup_table_size: 20.0             # Size of the dubin/reeds-sheep distance window to cache, in meters.
+      # cache_obstacle_heuristic: false     # Cache the obstacle map dynamic programming distance expansion heuristic between subsequent replannings of the same goal location. Dramatically speeds up replanning performance (40x) if costmap is largely static.
+      # debug_visualizations: false         # For Hybrid nodes: Whether to publish expansions on the /expansions topic as an array of poses (the orientation has no meaning) and the path's footprints on the /planned_footprints topic. WARNING: heavy to compute and to display, for debug only as it degrades the performance.
+      # use_quadratic_cost_penalty: False
+      # downsample_obstacle_heuristic: True
+      # allow_primitive_interpolation: False
+      # coarse_search_resolution: 4         # Number of bins to skip when doing a coarse search for the path. Only used for all_direction goal heading mode.
+      # goal_heading_mode: "DEFAULT"        # DEFAULT, BIDIRECTIONAL, ALL_DIRECTION
+      # smooth_path: True                   # If true, does a simple and quick smoothing post-processing to the path
+
+      # smoother:
+      #   max_iterations: 1000
+      #   w_smooth: 0.3
+      #   w_data: 0.2
+      #   tolerance: 1.0e-10
+      #   do_refinement: true
+      #   refinement_num: 2
+
+      plugin: "nav2_smac_planner::SmacPlannerLattice" # In Iron and older versions, "/" was used instead of "::"
+      allow_unknown: true                 # Allow traveling in unknown space
+      tolerance: 0.25                     # dist-to-goal heuristic cost (distance) for valid tolerance endpoints if exact goal cannot be found.
+      max_iterations: 1000000             # Maximum total iterations to search for before failing (in case unreachable), set to -1 to disable
+      max_on_approach_iterations: 1000    # Maximum number of iterations after within tolerances to continue to try to find exact solution
+      max_planning_time: 5.0              # Max time in s for planner to plan, smooth
+      analytic_expansion_ratio: 3.5       # The ratio to attempt analytic expansions during search for final approach.
+      analytic_expansion_max_length: 3.0  # For Hybrid/Lattice nodes The maximum length of the analytic expansion to be considered valid to prevent unsafe shortcutting
+      analytic_expansion_max_cost: 200.0  # The maximum single cost for any part of an analytic expansion to contain and be valid, except when necessary on approach to goal
+      analytic_expansion_max_cost_override: false  #  Whether or not to override the maximum cost setting if within critical distance to goal (ie probably required)
+      reverse_penalty: 2.0                # Penalty to apply if motion is reversing, must be => 1
+      change_penalty: 0.05                # Penalty to apply if motion is changing directions (L to R), must be >= 0
+      non_straight_penalty: 1.05          # Penalty to apply if motion is non-straight, must be => 1
+      cost_penalty: 2.0                   # Penalty to apply to higher cost areas when adding into the obstacle map dynamic programming distance expansion heuristic. This drives the robot more towards the center of passages. A value between 1.3 - 3.5 is reasonable.
+      rotation_penalty: 5.0               # Penalty to apply to in-place rotations, if minimum control set contains them
+      retrospective_penalty: 0.015
+      lattice_filepath: "/home/wonho/tech_research/shopee_pinky/config/lattice.graph"                # The filepath to the state lattice graph
+      lookup_table_size: 20.0             # Size of the dubin/reeds-sheep distance window to cache, in meters.
+      cache_obstacle_heuristic: false     # Cache the obstacle map dynamic programming distance expansion heuristic between subsequent replannings of the same goal location. Dramatically speeds up replanning performance (40x) if costmap is largely static.
+      allow_reverse_expansion: false      # If true, allows the robot to use the primitives to expand in the mirrored opposite direction of the current robot's orientation (to reverse).
+      coarse_search_resolution: 1         # Number of bins to skip when doing a coarse search for the path. Only used for all_direction goal heading mode.
+      goal_heading_mode: "DEFAULT"        # DEFAULT, BIDIRECTIONAL, ALL_DIRECTION
+      smooth_path: True                   # If true, does a simple and quick smoothing post-processing to the path
+      smoother:
+        max_iterations: 1000
+        w_smooth: 0.3
+        w_data: 0.2
+        tolerance: 1.0e-10
+        do_refinement: true
+        refinement_num: 2
 
 smoother_server:
   ros__parameters:
