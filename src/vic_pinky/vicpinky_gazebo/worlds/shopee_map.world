@@ -48,7 +48,7 @@
 
     <include>
       <name>shopee_map</name>
-      <uri>/home/addinedu/ros2_ws/shopee_pinky/src/vic_pinky/vicpinky_gazebo/models/shopee_map</uri>
+      <uri>/home/wonho/tech_research/shopee_pinky/src/vic_pinky/vicpinky_gazebo/models/shopee_map</uri>
       <pose>0 0 0.01 0 0 0</pose>
     </include>
   </world>
