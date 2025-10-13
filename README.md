@@ -1,6 +1,6 @@
 # shopee pinky
 
-### ROS 의존성 설치.
+### ROS 의존성 설치
 
 ```
 rosdep install --from-paths src --ignore-src -r -y
