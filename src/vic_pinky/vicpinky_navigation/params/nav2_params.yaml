@@ -112,7 +112,7 @@ controller_server:
       decel_lim_y: 0.0
       decel_lim_theta: -2.0
       vx_samples: 20
-      vy_samples: 5
+      vy_samples: 5scale
       vtheta_samples: 20
       sim_time: 3.0
       linear_granularity: 0.05
@@ -123,7 +123,7 @@ controller_server:
       short_circuit_trajectory_evaluation: True
       stateful: True
       critics: ["RotateToGoal", "Oscillation", "BaseObstacle", "GoalAlign", "PathAlign", "PathDist", "GoalDist"]
-      BaseObstacle.scale: 0.1
+      BaseObstacle.scale: 1.0
       PathAlign.scale: 32.0
       PathAlign.forward_point_distance: 0.1
       GoalAlign.scale: 24.0
@@ -233,8 +233,8 @@ map_saver:
 
 planner_server:
   ros__parameters:
-    # expected_planner_frequency: 20.0
-    # costmap_update_timeout: 1.0
+    expected_planner_frequency: 20.0
+    costmap_update_timeout: 1.0
     planners: ["GridBased"]
     GridBased:
       plugin: "nav2_smac_planner::SmacPlannerHybrid" 
@@ -245,21 +245,21 @@ planner_server:
       max_iterations: 1000000             # 실패하기 전까지 탐색할 최대 총 반복 횟수 (도달할 수 없는 경우), -1로 설정하면 비활성화됨
       max_on_approach_iterations: 1000    # 허용 오차 내에 들어온 후 정확한 해를 찾기 위해 계속 시도할 최대 반복 횟수
       max_planning_time: 5.0              # 플래너가 계획하고, 스무딩하는 데 걸리는 최대 시간 (초)
-      motion_model_for_search: "REDDS_SHEPP"    # Hybrid-A* 탐색을 위한 모션 모델: Dubin 또는 Redds-Shepp
+      motion_model_for_search: "REEDS_SHEPP"    # Hybrid-A* 탐색을 위한 모션 모델: Dubin 또는 Redds-Shepp
       angle_quantization_bins: 72         # 탐색을 위한 각도 구간(bin)의 수
       analytic_expansion_ratio: 3.5       # 최종 접근을 위해 탐색 중 분석적 확장(analytic expansion)을 시도하는 비율
       analytic_expansion_max_length: 3.0  # Hybrid/Lattice 노드의 경우: 안전하지 않은 지름길을 방지하기 위해 유효하다고 간주될 분석적 확장의 최대 길이
       analytic_expansion_max_cost: 200.0  # 목표에 접근할 때 필요한 경우를 제외하고, 분석적 확장의 일부가 유효하기 위해 포함할 수 있는 최대 단일 비용
       analytic_expansion_max_cost_override: false  # 목표까지의 임계 거리 내에 있을 경우(즉, 아마도 필요한 경우) 최대 비용 설정을 재정의할지 여부
-      minimum_turning_radius: 0.40        # 경로/차량의 최소 회전 반경 (미터)
+      minimum_turning_radius: 0.2       # 경로/차량의 최소 회전 반경 (미터)
       reverse_penalty: 2.0                # 후진 동작 시 적용할 페널티, 1보다 크거나 같아야 함
       change_penalty: 0.0                 # 동작 방향이 바뀔 때(예: 좌회전에서 우회전) 적용할 페널티, 0보다 크거나 같아야 함
-      non_straight_penalty: 1.2           # 직선이 아닌 동작에 적용할 페널티, 1보다 크거나 같아야 함
-      cost_penalty: 2.0                   # 장애물 맵 동적 프로그래밍 거리 확장 휴리스틱에 추가할 때 더 높은 비용 영역에 적용할 페널티. 로봇을 통로 중앙으로 더 많이 유도합니다. 1.3에서 3.5 사이의 값이 합리적입니다.
+      non_straight_penalty: 1.1           # 직선이 아닌 동작에 적용할 페널티, 1보다 크거나 같아야 함
+      cost_penalty: 1.55                   # 장애물 맵 동적 프로그래밍 거리 확장 휴리스틱에 추가할 때 더 높은 비용 영역에 적용할 페널티. 로봇을 통로 중앙으로 더 많이 유도합니다. 1.3에서 3.5 사이의 값이 합리적입니다.
       retrospective_penalty: 0.015        # 경로 되돌아보기 페널티
       lookup_table_size: 20.0             # 캐시할 Dubin/Reeds-Shepp 거리 창의 크기 (미터)
       cache_obstacle_heuristic: false     # 동일한 목표 위치에 대한 후속 재계획 사이에 장애물 맵 동적 프로그래밍 거리 확장 휴리스틱을 캐시합니다. 코스트맵이 대부분 정적인 경우 재계획 성능을 크게 향상시킵니다 (40배).
-      debug_visualizations: false         # Hybrid 노드의 경우: /expansions 토픽에 확장(expansion)을 포즈 배열로 게시할지 여부 (방향은 의미 없음) 및 /planned_footprints 토픽에 경로의 풋프린트를 게시할지 여부. 경고: 계산 및 표시에 부하가 크므로 성능을 저하시키므로 디버그용으로만 사용해야 합니다.
+      debug_visualizations: true         # Hybrid 노드의 경우: /expansions 토픽에 확장(expansion)을 포즈 배열로 게시할지 여부 (방향은 의미 없음) 및 /planned_footprints 토픽에 경로의 풋프린트를 게시할지 여부. 경고: 계산 및 표시에 부하가 크므로 성능을 저하시키므로 디버그용으로만 사용해야 합니다.
       use_quadratic_cost_penalty: False   # 2차 비용 페널티를 사용할지 여부
       downsample_obstacle_heuristic: True # 장애물 휴리스틱을 다운샘플링할지 여부
       allow_primitive_interpolation: False # 기본 동작(primitive) 보간을 허용할지 여부
