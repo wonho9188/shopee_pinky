@@ -97,7 +97,7 @@ controller_server:
     FollowPath:
       plugin: "dwb_core::DWBLocalPlanner"
       debug_trajectory_details: True
-      min_vel_x: -0.1
+      min_vel_x: 0.0
       min_vel_y: 0.0
       max_vel_x: 0.25
       max_vel_y: 0.0
@@ -122,20 +122,17 @@ controller_server:
       trans_stopped_velocity: 0.25
       short_circuit_trajectory_evaluation: True
       stateful: True
-      critics: ["RotateToGoal", "Oscillation", "BaseObstacle", "GoalAlign", "PathAlign", "PathDist", "GoalDist", "PreferForward", "Twirling" ]
-      BaseObstacle.scale: 0.5
-      PathAlign.scale: 15.0                 # 경로정렬에 얽매이는 정도 (높을수록 경로 정렬)              
+      critics: ["RotateToGoal", "Oscillation", "BaseObstacle", "GoalAlign", "PathAlign", "PathDist", "GoalDist"]
+      BaseObstacle.scale: 1.0
+      PathAlign.scale: 32.0
       PathAlign.forward_point_distance: 0.1
-      GoalAlign.scale: 25.0                 # 목표정렬에 얽매이는 정도 (높을수록 목표 직선 주행)
+      GoalAlign.scale: 24.0
       GoalAlign.forward_point_distance: 0.1
-      PathDist.scale: 15.0                 # 경로거리에 얽매이는 정도 (높을수록 경로 가까움)
-      GoalDist.scale: 35.0               # 목표거리에 얽매이는 정도 (높을수록 빠르게 접근)
-      RotateToGoal.scale: 30.0
+      PathDist.scale: 32.0
+      GoalDist.scale: 24.0
+      RotateToGoal.scale: 32.0
       RotateToGoal.slowing_factor: 5.0
-      RotateToGoal.lookahead_time: -1.0 # 회전 목표 지점까지의 예상 시간 -1.0=즉시
-      PreferForward.scale: 2.0        # 후진 penalty (높을수록 후진 회피)
-      PreferForward.penalty: 0.0       # 후진에 대한 추가 벌점
-      # Twirling.scale: 10.0
+      RotateToGoal.lookahead_time: -1.0
 
 
 local_costmap:
@@ -150,12 +147,13 @@ local_costmap:
       width: 5
       height: 5
       resolution: 0.05
-      footprint: '[[0.1, 0.2], [0.1, -0.2], [-0.5, -0.2], [-0.5, 0.2]]'
+      # footprint: '[[0.1, 0.2], [0.1, -0.2], [-0.5, -0.2], [-0.5, 0.2]]'
+      footprint: '[[0.1, -0.25], [0.1, 0.25], [-0.5, 0.25], [-0.5, -0.25]]'
       plugins: ["voxel_layer", "inflation_layer"]
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
-        cost_scaling_factor: 7.0
-        inflation_radius: 0.5
+        cost_scaling_factor: 3.0
+        inflation_radius: 0.35
       voxel_layer:
         plugin: "nav2_costmap_2d::VoxelLayer"
         enabled: True
@@ -189,7 +187,8 @@ global_costmap:
       global_frame: map
       robot_base_frame: base_footprint
       use_sim_time: False
-      robot_radius: 0.25
+      # robot_radius: 0.25
+      footprint: '[[0.2, -0.4], [0.2, 0.4], [-0.6, 0.4], [-0.6, -0.4]]' # 원형에서 직사각형으로 변경
       resolution: 0.05
       track_unknown_space: true
       plugins: ["static_layer", "obstacle_layer", "inflation_layer"]
@@ -212,8 +211,8 @@ global_costmap:
         map_subscribe_transient_local: True
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
-        cost_scaling_factor: 7.0
-        inflation_radius: 0.45
+        cost_scaling_factor: 3.0
+        inflation_radius: 0.35
       always_send_full_costmap: True
 
 map_server:
@@ -237,10 +236,43 @@ planner_server:
     planner_plugins: ["GridBased"]
     costmap_update_timeout: 1.0
     GridBased:
-      plugin: "nav2_navfn_planner::NavfnPlanner"
-      tolerance: 0.5
-      use_astar: false
-      allow_unknown: true
+      plugin: "nav2_smac_planner::SmacPlannerHybrid" 
+      downsample_costmap: false           # 코스트맵을 다운샘플링할지 여부
+      downsampling_factor: 1              # 코스트맵 레이어의 해상도에 대한 승수 (예: 5cm 코스트맵에서 2이면 10cm가 됨)
+      tolerance: 0.25                     # 정확한 목표 지점을 찾을 수 없는 경우, 유효한 허용 오차 끝점에 대한 목표 지점까지의 휴리스틱 비용 (거리)
+      allow_unknown: true                 # 알 수 없는 공간(unknown space)으로의 이동을 허용할지 여부
+      max_iterations: 1000000             # 실패하기 전까지 탐색할 최대 총 반복 횟수 (도달할 수 없는 경우), -1로 설정하면 비활성화됨
+      max_on_approach_iterations: 1000    # 허용 오차 내에 들어온 후 정확한 해를 찾기 위해 계속 시도할 최대 반복 횟수
+      max_planning_time: 5.0              # 플래너가 계획하고, 스무딩하는 데 걸리는 최대 시간 (초)
+      motion_model_for_search: "DUBIN"    # Hybrid-A* 탐색을 위한 모션 모델: Dubin 또는 Redds-Shepp
+      angle_quantization_bins: 72         # 탐색을 위한 각도 구간(bin)의 수
+      analytic_expansion_ratio: 3.5       # 최종 접근을 위해 탐색 중 분석적 확장(analytic expansion)을 시도하는 비율
+      analytic_expansion_max_length: 3.0  # Hybrid/Lattice 노드의 경우: 안전하지 않은 지름길을 방지하기 위해 유효하다고 간주될 분석적 확장의 최대 길이
+      analytic_expansion_max_cost: 200.0  # 목표에 접근할 때 필요한 경우를 제외하고, 분석적 확장의 일부가 유효하기 위해 포함할 수 있는 최대 단일 비용
+      analytic_expansion_max_cost_override: false  # 목표까지의 임계 거리 내에 있을 경우(즉, 아마도 필요한 경우) 최대 비용 설정을 재정의할지 여부
+      minimum_turning_radius: 0.40        # 경로/차량의 최소 회전 반경 (미터)
+      reverse_penalty: 2.0                # 후진 동작 시 적용할 페널티, 1보다 크거나 같아야 함
+      change_penalty: 0.0                 # 동작 방향이 바뀔 때(예: 좌회전에서 우회전) 적용할 페널티, 0보다 크거나 같아야 함
+      non_straight_penalty: 1.2           # 직선이 아닌 동작에 적용할 페널티, 1보다 크거나 같아야 함
+      cost_penalty: 2.0                   # 장애물 맵 동적 프로그래밍 거리 확장 휴리스틱에 추가할 때 더 높은 비용 영역에 적용할 페널티. 로봇을 통로 중앙으로 더 많이 유도합니다. 1.3에서 3.5 사이의 값이 합리적입니다.
+      retrospective_penalty: 0.015        # 경로 되돌아보기 페널티
+      lookup_table_size: 20.0             # 캐시할 Dubin/Reeds-Shepp 거리 창의 크기 (미터)
+      cache_obstacle_heuristic: false     # 동일한 목표 위치에 대한 후속 재계획 사이에 장애물 맵 동적 프로그래밍 거리 확장 휴리스틱을 캐시합니다. 코스트맵이 대부분 정적인 경우 재계획 성능을 크게 향상시킵니다 (40배).
+      debug_visualizations: false         # Hybrid 노드의 경우: /expansions 토픽에 확장(expansion)을 포즈 배열로 게시할지 여부 (방향은 의미 없음) 및 /planned_footprints 토픽에 경로의 풋프린트를 게시할지 여부. 경고: 계산 및 표시에 부하가 크므로 성능을 저하시키므로 디버그용으로만 사용해야 합니다.
+      use_quadratic_cost_penalty: False   # 2차 비용 페널티를 사용할지 여부
+      downsample_obstacle_heuristic: True # 장애물 휴리스틱을 다운샘플링할지 여부
+      allow_primitive_interpolation: False # 기본 동작(primitive) 보간을 허용할지 여부
+      coarse_search_resolution: 4         # 경로에 대한 대략적인 탐색을 수행할 때 건너뛸 구간(bin)의 수. all_direction 목표 방향 모드에서만 사용됩니다.
+      goal_heading_mode: "DEFAULT"        # 목표 방향 모드: DEFAULT, BIDIRECTIONAL, ALL_DIRECTION
+      smooth_path: True                   # true인 경우, 경로에 대해 간단하고 빠른 스무딩 후처리를 수행합니다.
+
+      smoother:                           # 경로 스무딩(Path Smoothing)에 관련된 파라미터
+        max_iterations: 1000              # 스무딩 알고리즘의 최대 반복 횟수
+        w_smooth: 0.3                     # 경로를 부드럽게 만드는 데 대한 가중치. 값이 높을수록 더 부드러운 경로를 생성합니다.
+        w_data: 0.2                       # 원본 경로 데이터를 얼마나 유지할지에 대한 가중치. 값이 높을수록 원본 경로와 유사해집니다.
+        tolerance: 1.0e-10                # 스무딩 최적화의 허용 오차. 이 값보다 개선이 적으면 반복을 중지합니다.
+        do_refinement: true               # 스무딩 후 경로 정제(refinement) 단계를 수행할지 여부
+        refinement_num: 2                 # 경로 정제를 수행할 횟수
 
 smoother_server:
   ros__parameters:
