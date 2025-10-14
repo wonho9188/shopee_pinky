@@ -122,17 +122,20 @@ controller_server:
       trans_stopped_velocity: 0.25
       short_circuit_trajectory_evaluation: True
       stateful: True
-      critics: ["RotateToGoal", "Oscillation", "BaseObstacle", "GoalAlign", "PathAlign", "PathDist", "GoalDist"]
-      BaseObstacle.scale: 0.02
-      PathAlign.scale: 32.0
+      critics: ["RotateToGoal", "Oscillation", "BaseObstacle", "GoalAlign", "PathAlign", "PathDist", "GoalDist", "PreferForward", "Twirling" ]
+      BaseObstacle.scale: 0.5
+      PathAlign.scale: 15.0                 # 경로정렬에 얽매이는 정도 (높을수록 경로 정렬)              
       PathAlign.forward_point_distance: 0.1
-      GoalAlign.scale: 24.0
+      GoalAlign.scale: 25.0                 # 목표정렬에 얽매이는 정도 (높을수록 목표 직선 주행)
       GoalAlign.forward_point_distance: 0.1
-      PathDist.scale: 32.0
-      GoalDist.scale: 24.0
-      RotateToGoal.scale: 32.0
+      PathDist.scale: 15.0                 # 경로거리에 얽매이는 정도 (높을수록 경로 가까움)
+      GoalDist.scale: 35.0               # 목표거리에 얽매이는 정도 (높을수록 빠르게 접근)
+      RotateToGoal.scale: 30.0
       RotateToGoal.slowing_factor: 5.0
-      RotateToGoal.lookahead_time: -1.0
+      RotateToGoal.lookahead_time: -1.0 # 회전 목표 지점까지의 예상 시간 -1.0=즉시
+      PreferForward.scale: 2.0        # 후진 penalty (높을수록 후진 회피)
+      PreferForward.penalty: 0.0       # 후진에 대한 추가 벌점
+      # Twirling.scale: 10.0
 
 
 local_costmap:
@@ -151,8 +154,8 @@ local_costmap:
       plugins: ["voxel_layer", "inflation_layer"]
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
-        cost_scaling_factor: 5.0
-        inflation_radius: 0.3
+        cost_scaling_factor: 7.0
+        inflation_radius: 0.5
       voxel_layer:
         plugin: "nav2_costmap_2d::VoxelLayer"
         enabled: True
@@ -209,8 +212,8 @@ global_costmap:
         map_subscribe_transient_local: True
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
-        cost_scaling_factor: 5.0
-        inflation_radius: 0.3
+        cost_scaling_factor: 7.0
+        inflation_radius: 0.45
       always_send_full_costmap: True
 
 map_server:
